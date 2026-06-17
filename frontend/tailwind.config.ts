@@ -11,6 +11,11 @@ export default {
   theme: {
     extend: {
       colors: {
+        'brand-dark': '#003664',     // Biru Gelap
+        'brand-medium': '#2975A7',  // Biru Sedang
+        'brand-light': '#67C6E3',   // Biru Terang
+        'brand-subtle': '#DAE0E4',  // Abu Biru
+        'brand-sand': '#CCC1B8',     // Pasir
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
         card: {

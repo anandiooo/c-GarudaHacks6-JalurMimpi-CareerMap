@@ -123,6 +123,28 @@ export function LoginForm({ className }: React.ComponentProps<"div">) {
                 >
                   {isLoading ? <Loader2 className="animate-spin" /> : "Login"}
                 </Button>
+                
+                <div className="relative my-2">
+                  <div className="absolute inset-0 flex items-center">
+                    <span className="w-full border-t border-[#DAE0E4]" />
+                  </div>
+                  <div className="relative flex justify-center text-xs uppercase">
+                    <span className="bg-white px-2 text-[#2975A7]">Or</span>
+                  </div>
+                </div>
+
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    document.cookie = "guest=true; path=/; max-age=86400";
+                    router.push("/protected/dashboard?guest=true");
+                    router.refresh();
+                  }}
+                  className="w-full py-6 text-base text-[#003664] border-[#DAE0E4] hover:bg-[#DAE0E4]/20"
+                >
+                  Try Demo
+                </Button>
               </form>
 
               <div className="text-center text-sm text-[#003664]">
@@ -141,7 +163,7 @@ export function LoginForm({ className }: React.ComponentProps<"div">) {
           {/* Image Section */}
           <div className="relative hidden items-end bg-[#CCC1B8] p-8 md:flex">
             <Image
-              src="https://images.unsplash.com/photo-1543732585-635a64386e81?q=80&w=1965&auto=format&fit=crop"
+              src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?q=80&w=1965&auto=format&fit=crop"
               alt="Colorful buildings"
               className="absolute inset-0 h-full w-full object-cover"
               width={1000}

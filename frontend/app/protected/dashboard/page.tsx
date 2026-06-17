@@ -13,9 +13,11 @@ import { useEffect, useState } from "react";
 // Komponen UI untuk Dashboard
 function Dashboard({
   userFullName,
+  isGuest,
   onReanalyze,
 }: {
   userFullName: string;
+  isGuest?: boolean;
   onReanalyze: () => void;
 }) {
   const cardVariants = {
@@ -45,7 +47,7 @@ function Dashboard({
           variants={{ visible: { transition: { staggerChildren: 0.1 } } }}
         >
           <motion.div variants={cardVariants}>
-            <Link href="/roadmap">
+            <Link href="/protected/roadmap">
               <div className="h-full bg-white p-8 rounded-2xl shadow-xl shadow-[#2975A7]/10 border border-[#DAE0E4]/80 hover:border-[#67C6E3] hover:scale-105 transition-all cursor-pointer">
                 <div className="bg-[#67C6E3]/20 p-3 rounded-full w-fit mb-4">
                   <Map className="size-8 text-[#67C6E3]" />
@@ -60,22 +62,24 @@ function Dashboard({
               </div>
             </Link>
           </motion.div>
-          <motion.div variants={cardVariants}>
-            <Link href="/profile">
-              <div className="h-full bg-white p-8 rounded-2xl shadow-xl shadow-[#2975A7]/10 border border-[#DAE0E4]/80 hover:border-[#2975A7] hover:scale-105 transition-all cursor-pointer">
-                <div className="bg-[#2975A7]/20 p-3 rounded-full w-fit mb-4">
-                  <User className="size-8 text-[#2975A7]" />
+          {!isGuest && (
+            <motion.div variants={cardVariants}>
+              <Link href="/protected/profile">
+                <div className="h-full bg-white p-8 rounded-2xl shadow-xl shadow-[#2975A7]/10 border border-[#DAE0E4]/80 hover:border-[#2975A7] hover:scale-105 transition-all cursor-pointer">
+                  <div className="bg-[#2975A7]/20 p-3 rounded-full w-fit mb-4">
+                    <User className="size-8 text-[#2975A7]" />
+                  </div>
+                  <h3 className="text-xl font-semibold text-[#003664]">
+                    Profil Saya
+                  </h3>
+                  <p className="mt-1 text-[#2975A7]">
+                    Perbarui biodata, pengalaman, dan keahlianmu agar peta jalan
+                    tetap relevan.
+                  </p>
                 </div>
-                <h3 className="text-xl font-semibold text-[#003664]">
-                  Profil Saya
-                </h3>
-                <p className="mt-1 text-[#2975A7]">
-                  Perbarui biodata, pengalaman, dan keahlianmu agar peta jalan
-                  tetap relevan.
-                </p>
-              </div>
-            </Link>
-          </motion.div>
+              </Link>
+            </motion.div>
+          )}
           <motion.div variants={cardVariants} onClick={onReanalyze}>
             <div className="h-full bg-white p-8 rounded-2xl shadow-xl shadow-[#2975A7]/10 border border-[#DAE0E4]/80 hover:border-[#003664] hover:scale-105 transition-all cursor-pointer">
               <div className="bg-[#003664]/20 p-3 rounded-full w-fit mb-4">
@@ -108,6 +112,20 @@ export default function DashboardPage() {
 
   useEffect(() => {
     const checkUserStatus = async () => {
+      const isGuest = document.cookie.includes("guest=true") || new URLSearchParams(window.location.search).get("guest") === "true";
+      
+      if (isGuest) {
+        setUserFullName("Guest User");
+        const hasDoneAssessment = localStorage.getItem("guest_assessment_done") === "true";
+        setProfileCompleted(hasDoneAssessment);
+        
+        if (!hasDoneAssessment) {
+          setIsModalOpen(true);
+        }
+        setIsLoading(false);
+        return;
+      }
+
       const supabase = createClient();
       const {
         data: { user },
@@ -138,8 +156,13 @@ export default function DashboardPage() {
   const handleOnboardingComplete = () => {
     setIsModalOpen(false);
     setProfileCompleted(true);
-    // Refresh halaman untuk memastikan data nama terbaru ditampilkan
-    router.refresh();
+    
+    const isGuest = document.cookie.includes("guest=true") || new URLSearchParams(window.location.search).get("guest") === "true";
+    if (isGuest) {
+      router.push("/protected/roadmap?guest=true");
+    } else {
+      router.refresh();
+    }
   };
 
   if (isLoading) {
@@ -154,6 +177,7 @@ export default function DashboardPage() {
     <>
       <Dashboard
         userFullName={userFullName}
+        isGuest={document.cookie.includes("guest=true") || new URLSearchParams(window.location.search).get("guest") === "true"}
         onReanalyze={() => setIsModalOpen(true)}
       />
       <AnalysisModal
